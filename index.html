@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نماء للمكافآت</title>
+<meta name="claude:search" content="Namaa Rewards, a bilingual Arabic and English rewards app prototype in test mode. Try tasks, daily check-in, referrals and a simulated wallet in black and emerald.">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F6F5;--card:#fff;--ink:#101A19;--mute:#5f6a66;--line:#dde3e0;--green:#24A66B;--light:#55D99D;--deep:#172B25;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1413;--card:#15211f;--ink:#eef4f1;--mute:#9aa6a1;--line:#263532;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1413;--card:#15211f;--ink:#eef4f1;--mute:#9aa6a1;--line:#263532;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 Alexandria,Tahoma,sans-serif}
+main{max-width:480px;margin:auto;padding:16px 16px 96px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;background:var(--green);color:#06150f;font-weight:600}
+button:disabled{opacity:.5;cursor:default}button.q{background:none;color:var(--ink);border:1px solid var(--line)}
+.test{font-size:12px;color:var(--mute);margin:8px 0}
+.hero{background:linear-gradient(150deg,#101A19,#172B25);color:#fff;border-radius:24px;padding:20px;margin-bottom:16px}
+.hero b{display:block;font-size:44px;font-weight:800;direction:ltr;text-align:start}
+html[dir=rtl] .hero b{text-align:right}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:12px;margin:12px 0}.grid span{display:block;color:var(--light);font-size:16px}
+.hero button.q{color:#fff;border-color:#ffffff44}
+h2{font-size:17px;margin:20px 0 8px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+small{color:var(--mute)}.amt{color:var(--green);font-weight:800}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.day{border:1px solid var(--line);border-radius:12px;text-align:center;padding:8px;font-size:12px}.day.on{background:var(--green);color:#06150f}
+.wbox{position:relative;width:240px;margin:12px auto;text-align:center}.wheel{width:240px;height:240px;border-radius:50%;position:relative;direction:ltr;background:conic-gradient(#24A66B 0 60deg,#172B25 0 120deg,#24A66B 0 180deg,#172B25 0 240deg,#24A66B 0 300deg,#172B25 0);transition:transform 3s cubic-bezier(.2,.8,.2,1)}.wheel i{position:absolute;inset:0;text-align:center;padding-top:22px;color:#fff;font-style:normal;font-weight:800}.pin{position:absolute;top:-8px;left:110px;border:10px solid transparent;border-top:18px solid #55D99D;z-index:1}@media(prefers-reduced-motion:reduce){.wheel{transition:none}}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 4px env(safe-area-inset-bottom,0px)}
+nav button{flex:1;max-width:96px;background:none;color:var(--mute);font-size:11px;padding:6px 0}nav button[aria-current=page]{color:var(--green)}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#172B25"/><path d="M9 25V14M17 25V10M25 25V17" stroke="#55D99D" stroke-width="3" stroke-linecap="round"/><path d="M17 10q1-6 8-5-1 7-8 5" fill="#24A66B"/></svg><span id="brand"></span></div>
+<div><button class="q" id="bell"></button> <button class="q" id="lang"></button></div>
+</header>
+<p class="test" id="test"></p>
+<div id="view"></div>
+</main>
+<nav id="nav"></nav>
+<script>
+const $=id=>document.getElementById(id);
+let ar=true,page='home',bal=0,pend=0,day=0,claimed=false,hist=[],notes=[],done={};
+const t=(a,e)=>ar?a:e, money=c=>'$'+(c/100).toFixed(2);
+const pays=[1,2,3,4,5,10,15];
+const prizes=[1,2,3,5,1,10];let pts=0,spins=0,rot=0,ad=0,spinning=false;
+const wheel=()=>`<div class="card"><div class="row"><b>${t('عجلة المكافآت','Reward wheel')}</b><span class="amt">${pts} ${t('نقطة','points')}</span></div><div class="wbox"><div class="pin"></div><div class="wheel" id="wheel" style="transform:rotate(${rot}deg)">${prizes.map((p,i)=>`<i style="transform:rotate(${i*60+30}deg)">${p}</i>`).join('')}</div></div><p style="text-align:center">${spins>=3?`<button disabled>${t('انتهت محاولات اليوم','No spins left today')}</button>`:ad==2?`<button id="spin" ${spinning?'disabled':''}>${t('أدر العجلة','Spin the wheel')}</button>`:`<button id="watch" ${ad?'disabled':''}>${ad?t('إعلان تجريبي، 5 ثوانٍ…','Demo ad, 5 seconds…'):t('شاهد إعلاناً تجريبياً','Watch a demo ad')}</button>`}</p><small>${t('المحاولات: '+spins+' من 3. مجانية، وفرصة كل خانة 1 من 6. النقاط بلا قيمة مالية، ولا يوجد إعلان حقيقي بعد.','Spins: '+spins+' of 3. Free, each slice has a 1 in 6 chance. Points have no cash value, and there is no real ad yet.')}</small></div>`;
+const tasks=[
+['read','تعرّف على نماء','Get to know Namaa','اقرأ الشروط، دقيقة واحدة','Read the terms, 1 minute',2],
+['chan','قناة تيليجرام','Telegram channel','يتطلب تحقق البوت من العضوية','Needs the bot to verify membership',5],
+['ad','إعلان مكافأة','Rewarded ad','لم يتم إعداد شبكة الإعلانات','Advertising integration not configured',0]];
+function add(c,a,e){bal+=c;hist.unshift([c,a,e]);notes.unshift([a,e])}
+const taskCard=([id,a,e,da,de,c])=>`<div class="card"><div class="row"><b>${t(a,e)}</b><span class="amt">${c?money(c):'—'}</span></div><small>${t(da,de)}</small><div class="row"><small>${done[id]==1?t('مكتملة','Completed'):done[id]==2?t('بانتظار التحقق','Waiting for verification'):c?t('متاحة، دون تاريخ انتهاء','Available, no expiry'):t('غير متاحة','Unavailable')}</small><button data-task="${id}" ${done[id]||!c?'disabled':''}>${id=='chan'?t('إرسال للتحقق','Submit'):t('إتمام','Complete')}</button></div></div>`;
+const check=()=>`<div class="card"><div class="days">${pays.map((c,i)=>`<div class="day ${i<day?'on':''}">${t('يوم','Day')} ${i+1}<br>${money(c)}</div>`).join('')}</div><p><button id="claim" ${claimed?'disabled':''}>${claimed?t('عُد غداً','Come back tomorrow'):t('استلام مكافأة اليوم','Claim today’s reward')}</button></p><small>${t('قيم تجريبية وليست وعداً بالدفع. تفويت يوم يعيد العدّ من البداية.','Example values, not a payment promise. A missed day restarts the streak.')}</small></div>`;
+const history=()=>hist.length?hist.map(h=>`<div class="card row"><span>${t(h[1],h[2])}</span><span class="amt">+${money(h[0])}</span></div>`).join(''):`<div class="card">${t('لا توجد معاملات بعد. أتمم مهمة لتظهر هنا.','No transactions yet. Complete a task to see it here.')}</div>`;
+const h=(a,e)=>`<h2>${t(a,e)}</h2>`, card=(a,e)=>`<div class="card">${t(a,e)}</div>`;
+const hero=()=>`<div class="hero"><small style="color:#b9c9c2">${t('الرصيد التجريبي المتاح','Available test balance')}</small><b>${money(bal)}</b><div class="grid"><div>${t('معلّق','Pending')}<span>${money(pend)}</span></div><div>${t('إجمالي الأرباح','Total earned')}<span>${money(bal)}</span></div><div>${t('أرباح اليوم','Today')}<span>${money(bal)}</span></div></div><button disabled>${t('السحب معطّل','Withdrawals disabled')}</button> <button class="q" data-go="wallet">${t('السجل','History')}</button></div>`;
+const views={
+home:()=>`<p>${t('أهلاً بك. أنجز المهام، اجمع المكافآت، ونمِّ رصيدك.','Welcome. Complete tasks, earn rewards, grow your balance.')}</p>`+hero()+h('تسجيل الحضور','Daily check-in')+check()+h('المهام المتاحة','Available tasks')+tasks.map(taskCard).join(''),
+tasks:()=>h('المهام','Tasks')+tasks.map(taskCard).join(''),
+rewards:()=>h('المكافآت اليومية','Daily rewards')+wheel()+check(),
+friends:()=>h('الأصدقاء والإحالة','Friends and referrals')+card('رمزك التجريبي: NAMAA-DEMO','Your demo code: NAMAA-DEMO')+card('المدعوون: 0، المؤهلون: 0. تظهر الروابط الحقيقية بعد ربط البوت.','Invited: 0, qualified: 0. Real links appear once the bot is connected.'),
+wallet:()=>h('المحفظة','Wallet')+hero()+h('سجل المعاملات','Transaction history')+history(),
+notes:()=>h('الإشعارات','Notifications')+(notes.map(n=>card(...n)).join('')||card('لا توجد إشعارات.','No notifications.'))+h('الملف والإعدادات','Profile and settings')+card('مستخدم تجريبي. غيّر اللغة من الزر أعلى الصفحة.','Demo user. Change language with the top button.')+h('المساعدة','Help')+card('هذه نسخة تجريبية، والدعم يُفعّل مع البوت.','This is a prototype. Support starts with the bot.')+h('الشروط والخصوصية','Terms and privacy')+card('مسودة: لا قيمة مالية للرصيد التجريبي، ولا تُجمع بيانات شخصية، وتُمسح التجربة عند إغلاق الصفحة.','Draft: the test balance has no cash value, no personal data is collected, and the demo resets when you close the page.')};
+function draw(){
+document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';
+$('brand').textContent=t('نماء','NAMAA');$('lang').textContent=ar?'English':'العربية';$('bell').textContent=t('الحساب','Account');
+$('test').textContent=t('وضع تجريبي: كل الأرصدة محاكاة وليست أموالاً.','TEST MODE: all balances are simulated, not money.');
+$('view').innerHTML=views[page]();
+$('nav').innerHTML=[['home','⌂','الرئيسية','Home'],['tasks','✓','المهام','Tasks'],['rewards','★','المكافآت','Rewards'],['friends','☺','الأصدقاء','Friends'],['wallet','▣','المحفظة','Wallet']].map(n=>`<button data-go="${n[0]}" ${page==n[0]?'aria-current="page"':''}>${n[1]}<br>${t(n[2],n[3])}</button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.id=='lang')ar=!ar;
+if(b.id=='bell')page='notes';
+if(b.dataset.go){page=b.dataset.go;scrollTo(0,0)}
+if(b.id=='claim'&&!claimed){add(pays[day],'مكافأة الحضور','Check-in reward');day++;claimed=true}
+const id=b.dataset.task;if(id=='read'&&!done.read){done.read=1;add(2,'مكافأة مهمة','Task reward')}
+if(id=='chan'){done.chan=2;pend=5}
+if(b.id=='watch'&&!ad&&spins<3){ad=1;setTimeout(()=>{ad=2;draw()},5000)}
+if(b.id=='spin'&&ad==2&&!spinning&&spins<3){spinning=true;b.disabled=true;const i=Math.floor(Math.random()*6);rot=(Math.floor(rot/360)+5)*360+330-i*60;$('wheel').style.transform=`rotate(${rot}deg)`;setTimeout(()=>{pts+=prizes[i];spins++;ad=0;spinning=false;notes.unshift(['ربحت '+prizes[i]+' نقطة من العجلة','You won '+prizes[i]+' points on the wheel']);draw()},3100);return}
+draw()});
+draw();
+</script>
+</body>
+</html>
